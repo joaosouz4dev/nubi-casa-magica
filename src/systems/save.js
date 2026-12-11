@@ -7,11 +7,21 @@ const KEY = "nubi.save.v1";
 export class Save {
   constructor() { this.state = this._load(); }
   _load() {
+    const defaults = { tint: null, discoveries: {}, accessories: {}, mode: "explore", reduceMotion: false };
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const stored = JSON.parse(raw);
+        if (!stored || typeof stored !== "object" || Array.isArray(stored)) return defaults;
+        const state = { ...defaults, ...stored };
+        for (const key of ["discoveries", "accessories"]) {
+          if (!state[key] || typeof state[key] !== "object" || Array.isArray(state[key])) state[key] = {};
+        }
+        if (!["explore", "experiment", "solve"].includes(state.mode)) state.mode = "explore";
+        return state;
+      }
     } catch { /* ignora storage indisponível */ }
-    return { tint: null, discoveries: {}, accessories: {}, mode: "explore", reduceMotion: false };
+    return defaults;
   }
   persist() {
     try { localStorage.setItem(KEY, JSON.stringify(this.state)); } catch { /* no-op */ }

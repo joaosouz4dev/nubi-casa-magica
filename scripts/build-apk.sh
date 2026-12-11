@@ -3,7 +3,7 @@
 # JDK 21, Node 20+ e Android SDK em $ANDROID_HOME, padrão ~/android-sdk, com a
 # plataforma android-36 instalada).
 #   bash scripts/build-apk.sh                 # APK de teste (debug)
-#   RELEASE=1 VERSION_CODE=2 VERSION_NAME=1.1 bash scripts/build-apk.sh
+#   RELEASE=1 VERSION_CODE=2 VERSION_NAME=1.1.1 bash scripts/build-apk.sh
 #                                             # pacote da Play Store (.aab assinado)
 #   APP_DIR=/outro/caminho bash scripts/build-apk.sh
 # Na primeira execução cria o projeto Capacitor; depois só copia o jogo e compila.
@@ -58,7 +58,7 @@ sed -i -E 's#(compileSdkVersion|targetSdkVersion) = [0-9]+#\1 = 36#' android/var
 sed -i -E 's#minSdkVersion = [0-9]+#minSdkVersion = 24#' android/variables.gradle
 grep -q suppressUnsupportedCompileSdk android/gradle.properties || echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
 # versão (a Play Store exige um versionCode maior a cada envio)
-sed -i -E "s#versionCode [0-9]+#versionCode ${VERSION_CODE:-1}#; s#versionName \"[^\"]*\"#versionName \"${VERSION_NAME:-1.0}\"#" android/app/build.gradle
+sed -i -E "s#versionCode [0-9]+#versionCode ${VERSION_CODE:-2}#; s#versionName \"[^\"]*\"#versionName \"${VERSION_NAME:-1.1.1}\"#" android/app/build.gradle
 # assinatura de release com a chave de envio (só existe na máquina de quem publica)
 if ! grep -q "nubi-keys" android/app/build.gradle; then
   cat >> android/app/build.gradle <<'GRADLE'
@@ -83,8 +83,8 @@ if [ "${RELEASE:-0}" = "1" ]; then
   [ -f "$HOME/nubi-keys/upload.properties" ] || { echo "falta a chave de envio em ~/nubi-keys/"; exit 1; }
   ./gradlew clean bundleRelease --no-daemon -q
   AAB="$APP/android/app/build/outputs/bundle/release/app-release.aab"
-  cp "$AAB" "$SRC/casa-da-nubi-${VERSION_NAME:-1.0}.aab"
-  echo "AAB: $SRC/casa-da-nubi-${VERSION_NAME:-1.0}.aab"
+  cp "$AAB" "$SRC/casa-da-nubi-${VERSION_NAME:-1.1.1}.aab"
+  echo "AAB: $SRC/casa-da-nubi-${VERSION_NAME:-1.1.1}.aab"
   exit 0
 fi
 ./gradlew clean assembleDebug --no-daemon -q

@@ -105,7 +105,7 @@ async function dragAccessory(page, slotIdx) {
   results.accessoriesPersisted = accBefore === accAfter && accAfter.length > 0;
 
   await page.evaluate(() => window.__nubi.go('bedroom')); await sleep(page, 300);
-  await page.screenshot({ path: 'C:/Users/joaos/.kiro/crew/workspace/nubi-casa-magica/preview-mvp.png' });
+  await page.screenshot({ path: require('path').join(process.env.NUBI_PREVIEW_DIR || '.', 'preview-mvp.png') });
   await browser.close();
 
   console.log(JSON.stringify(results, null, 2));

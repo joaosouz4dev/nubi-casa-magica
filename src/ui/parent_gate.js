@@ -7,6 +7,7 @@
 import { AdultCheck } from "./adult_check.js";
 import { Skill } from "../systems/skill.js";
 import { PRIZES, JAR_BONUS } from "../data/prizes.js";
+import { APP_VERSION } from "../data/version.js";
 
 const HOLD_MS = 3000;
 
@@ -31,6 +32,7 @@ export class ParentGate {
     this._wireSound();
     this._wireReportAndLimit();
     this._startUsageTracking();
+    this._wireFeedback();
   }
   _held() {
     // travado por erros seguidos: o botão só balança
@@ -38,6 +40,32 @@ export class ParentGate {
   }
   open() { if (this.el) { this._renderReport(); this.el.classList.add("show"); } }
   close() { if (this.el) this.el.classList.remove("show"); }
+
+  _wireFeedback() {
+    const version = document.getElementById("appVersion");
+    if (version) version.textContent = "Casa da Nubi " + APP_VERSION;
+    const button = document.getElementById("copyFeedback");
+    const description = document.getElementById("testFeedback");
+    const status = document.getElementById("feedbackStatus");
+    if (!button || !description || !status) return;
+    description.addEventListener("input", () => { status.textContent = ""; });
+    button.addEventListener("click", async () => {
+      if (!this.el.classList.contains("show")) return;
+      if (description.value.trim().length < 10) {
+        status.textContent = "Descreva o problema com pelo menos 10 caracteres.";
+        description.focus(); return;
+      }
+      const report = "Relato de teste - Casa da Nubi " + APP_VERSION + "\n\n" + description.value.trim();
+      button.disabled = true;
+      try {
+        await navigator.clipboard.writeText(report);
+        status.textContent = "Relato copiado. Envie ao responsável pelo teste ou pelo feedback de teste no Google Play. Nada foi enviado automaticamente.";
+      } catch {
+        status.textContent = "Não foi possível copiar. Selecione e copie o texto do campo para enviar ao responsável pelo teste.";
+        description.focus(); description.select();
+      } finally { button.disabled = false; }
+    });
+  }
 
   // ---------- acompanhamento de uso (relatório dos responsáveis) ----------
   _today() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }

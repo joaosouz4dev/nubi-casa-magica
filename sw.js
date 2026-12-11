@@ -1,7 +1,8 @@
 /* Service worker — joga 100% offline. Precache de todos os módulos e assets.
    Estratégia cache-first: ótimo para um jogo estático que não muda em runtime. */
-const CACHE = "nubi-v35";
+const CACHE = "nubi-v36";
 const ASSETS = [
+  "./src/data/version.js",
   "./",
   "./index.html",
   "./manifest.webmanifest",
