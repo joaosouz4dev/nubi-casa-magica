@@ -97,7 +97,7 @@ export class GamesRoom {
       this.bus.on("tap", (p) => this.onTap(p)),
       this.bus.on("pointer:down", (p) => this.onDown(p)),
       this.bus.on("pointer:move", (p) => this.onMove(p)),
-      this.bus.on("pointer:up", () => { this.press.forEach(s => { s.target = 0; }); if (this.game && this.game.id === "shapes") this._shapeUp(); })
+      this.bus.on("pointer:up", (e) => { this.press.forEach(s => { s.target = 0; }); if (this.game && this.game.id === "shapes") this._shapeUp(e?.cancelled); })
     ];
   }
   exit() {
@@ -415,9 +415,10 @@ export class GamesRoom {
     if (i >= 0) { this.game.drag = { i, dx: 0, dy: 0 }; this.game.pieces[i].pos = { x: p.x, y: p.y }; this.bus.emit("audio:pop"); }
   }
   _shapeMove(p) { const g = this.game; if (g.drag) g.pieces[g.drag.i].pos = { x: p.x, y: p.y }; }
-  _shapeUp() {
+  _shapeUp(cancelled = false) {
     const g = this.game; if (!g || !g.drag) return;
     const pc = g.pieces[g.drag.i]; g.drag = null;
+    if (cancelled) { pc.pos = null; return; }
     // encaixa se solto perto do furo da MESMA forma
     const hi = g.holes.findIndex(h => !h.filled && h.shape === pc.shape);
     if (hi >= 0) {

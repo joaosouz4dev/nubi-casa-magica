@@ -168,6 +168,7 @@ export class KitchenRoom {
       return;
     }
     const it = this.held; this.held = null; it.dragging = false;
+    if (e.cancelled) { it.goHome(); this.nubi.stopLook(); return; }
     if (p && e.moved && this.overMouth(p.x, p.y)) this.feed(it);
     else if (p && e.moved) { it.goHome(); this.nubi.stopLook(); }
   }
